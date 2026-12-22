@@ -1,81 +1,58 @@
-# 🛡️ Credit Card Fraud Detection
+# Credit card fraud detection
 
-A machine learning project to identify fraudulent credit card transactions using classical and deep learning models. This project addresses the challenge of severe class imbalance and applies techniques like Focal Loss and ensemble methods.
+Four models compared on a dataset where 492 of about 284,800 transactions are fraud (0.17%). A small neural network did best on unseen data: it caught 80 of 97 frauds with 11 false alarms.
 
-## 🎯 Problem Statement
+Accuracy is not reported. A model that never flags fraud would still be right 99.8% of the time.
 
-Fraudulent credit card transactions are rare but costly. The dataset is highly imbalanced, making traditional classifiers ineffective. The goal is to detect frauds accurately while minimizing false positives and handling data imbalance.
+## Results
 
-## 📦 Project Structure
+Scores for the fraud class on the test split, which no model saw during training:
 
-Credit-Card-Fraud-Detection/
-├── data/ # Training and testing datasets (ignored in Git)
-├── models/ # Trained models (ignored in Git)
-├── src/ # Source code for training and evaluation
-├── utils/ # Utility functions
-├── outputs/ # Metrics, logs, visualizations
-├── README.md
-├── requirements.txt
-└── main.py # Entry point for running the pipeline
+| Model | Precision | Recall | F1 | PR AUC | Frauds caught | False alarms |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Neural network** | 0.88 | 0.82 | **0.85** | 0.87 | 80 of 97 | 11 |
+| Random forest | 0.82 | 0.85 | 0.83 | 0.84 | 82 of 97 | 18 |
+| Logistic regression | 0.79 | 0.82 | 0.81 | 0.70 | 80 of 97 | 21 |
+| Linear discriminant analysis | 0.78 | 0.79 | 0.79 | 0.75 | 77 of 97 | 22 |
 
-## 🤖 Models and Techniques
+Random forest caught two more frauds but raised seven more false alarms. Which one is better depends on what a missed fraud costs against a blocked customer.
 
-- Logistic Regression
-- Random Forest
-- K-Nearest Neighbors
-- Neural Networks (PyTorch)
-- Voting Classifier
-- Focal Loss for class imbalance
-- Hyperparameter tuning
-- Confusion matrix & classification reports
+On the validation split the neural network and random forest were level, with F1 of 0.86 and 0.87.
 
-## 🚀 How to Run
+## Data
 
-1. Clone the repo:
-   ```bash
-   git clone https://github.com/khaled-hasan-hasan/Credit_Card_Fraud_Detection.git
-   cd Credit_Card_Fraud_Detection
+The public credit card fraud dataset: 28 anonymised features (`V1` to `V28`), plus time and amount.
 
-   python main.py --model logistic_regression
+| Split | Rows | Fraud |
+| --- | --- | --- |
+| Train | 170,884 | 305 |
+| Validation | 56,960 | 90 |
+| Test | 56,960 | 97 |
 
-   python main.py --eval
+## How it works
 
+- Features are scaled with `RobustScaler`, fitted on the training split only.
+- Random forest and logistic regression use class weights of 0.2 and 0.8 instead of resampling.
+- The neural network is scikit-learn's `MLPClassifier` with layers of 128 and 64.
+- Settings live in `config/`, so a run changes without touching the code.
 
----
+## Run it
 
-### 📈 6. Results & Metrics
+```bash
+git clone https://github.com/khaled-hasan-hasan/Credit_Card_Fraud_Detection.git
+cd Credit_Card_Fraud_Detection
+pip install -r requirements.txt
+python credit_faud_train.py   # trains the models, saves them under models/<date>/
+python evaluate_test.py       # prints the table above
+```
 
-```markdown
-## 📈 Results
+## Limits
 
-| Model                | Accuracy | Precision | Recall | F1-score |
-|---------------------|----------|-----------|--------|----------|
-| Logistic Regression | 0.96     | 0.80      | 0.60   | 0.68     |
-| Random Forest       | 0.98     | 0.87      | 0.72   | 0.79     |
-| Neural Network      | 0.98     | 0.90      | 0.75   | 0.82     |
-| Voting Classifier   | 0.98     | 0.91      | 0.76   | 0.83     |
+- The test split has 97 frauds, so a gap of 0.02 in F1 between two models is small.
+- Plots in `models/` folders from 2025 have precision and recall swapped at the default threshold. The bug in `credit_fraud_utils_eval.py` is fixed, and new runs plot them correctly. F1 was not affected.
+- `focal_loss.py` holds a separate PyTorch network with focal loss. It is an experiment with no recorded score here.
+- A voting ensemble is in the code but is not part of the results.
 
-## 🔧 Requirements
+## Contact
 
-- Python 3.9+
-- scikit-learn
-- pandas
-- numpy
-- matplotlib
-- seaborn
-- PyTorch
-
-## 🧠 Lessons Learned
-
-- How to handle highly imbalanced datasets
-- Using Focal Loss with PyTorch
-- Combining models using ensemble techniques
-- Structuring a modular ML project
-
-
-## 📮 Contact
-
-Khaled Hassan  
-📧 khaled.31033504@ics.tanta.edu.eg  
-🔗 [LinkedIn](www.linkedin.com/in/khaled-hasan-751825203)
-
+Khaled Hasan · [smartdatavisions.online](https://smartdatavisions.online) · [LinkedIn](https://www.linkedin.com/in/khaled-hasan-abdo)
