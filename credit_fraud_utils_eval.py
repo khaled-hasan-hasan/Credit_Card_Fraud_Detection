@@ -187,7 +187,7 @@ def evaluate_model(model, model_comparison, path, title, X_train, y_train, x_val
         y_train_pred = model.predict(X_train)
         y_train_pred_proba = model.predict_proba(X_train)[:, 1]
 
-        eval_classification_report_confusion_matrix(y_train, y_train_pred, title + ' train', save_png=save_cm_plots,
+        eval_classification_report_confusion_matrix(y_train_pred, y_train, title + ' train', save_png=save_cm_plots,
                                                     path=eval_plots_path)
         eval_precision_recall_for_different_threshold(y_pred_prob=y_train_pred_proba, y_true=y_train,
                                                       title=title + ' train', save_png=save_pr_rc_th_plots,
@@ -199,7 +199,7 @@ def evaluate_model(model, model_comparison, path, title, X_train, y_train, x_val
 
         y_val_pred = model.predict(x_val)
         y_val_pred_proba = model.predict_proba(x_val)[:, 1]
-        report_val = eval_classification_report_confusion_matrix(y_val, y_val_pred, title + ' validation',
+        report_val = eval_classification_report_confusion_matrix(y_val_pred, y_val, title + ' validation',
                                                                  save_png=save_cm_plots, path=eval_plots_path)
         eval_precision_recall_curve(y_pred_prob=y_val_pred_proba, y_true=y_val, title=title + ' validation',
                                     save_png=save_roc_curve, path=eval_plots_path)
